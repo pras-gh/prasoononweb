@@ -725,42 +725,79 @@ function scene(kind){
   </svg>`;
 }
 
-const CHARACTER = `<svg viewBox="0 0 420 480" aria-hidden="true" focusable="false">
-  <ellipse cx="210" cy="462" rx="180" ry="16" fill="#2b2118" opacity=".22"/>
-  <rect x="40" y="372" width="320" height="82" rx="41" fill="#8a5a34"/>
-  <rect x="40" y="372" width="320" height="18" rx="9" fill="#c89058" opacity=".6"/>
-  <circle cx="360" cy="413" r="41" fill="#c89058"/><circle cx="360" cy="413" r="27" fill="none" stroke="#a8713f" stroke-width="5"/><circle cx="360" cy="413" r="12" fill="none" stroke="#a8713f" stroke-width="5"/>
-  <!-- legs -->
-  <path d="M135 318 H285 L292 382 L250 382 L246 440 H204 L208 382 H196 L192 440 H150 L146 382 L128 382Z" fill="#34404a"/>
-  <path d="M210 318 H285 L292 382 L250 382 L246 440 H210Z" fill="#2b2118" opacity=".18"/>
-  <ellipse cx="170" cy="446" rx="30" ry="12" fill="#2b2118"/><ellipse cx="228" cy="446" rx="30" ry="12" fill="#2b2118"/>
-  <!-- torso -->
-  <path d="M130 212 Q210 176 290 212 L304 330 H116Z" fill="#3f5a2a"/>
-  <path d="M130 212 Q170 194 210 190 L210 330 H116Z" fill="#8aa04a" opacity=".55"/>
-  <path d="M184 196 L210 232 L236 196" stroke="#f1e6d2" stroke-width="6" fill="none" stroke-linecap="round"/>
-  <!-- glow from screen -->
-  <ellipse cx="210" cy="190" rx="110" ry="90" fill="#f2c14e" opacity=".18" class="glow"/>
-  <!-- neck + head -->
-  <rect x="192" y="168" width="36" height="34" rx="10" fill="#b57b52"/>
-  <circle cx="148" cy="128" r="14" fill="#c58a5e"/><circle cx="272" cy="128" r="14" fill="#b57b52"/>
-  <circle cx="210" cy="124" r="64" fill="#c58a5e"/>
-  <path d="M210 60 A64 64 0 0 1 210 188 A80 80 0 0 0 210 60Z" fill="#2b2118" opacity=".1"/>
-  <path d="M146 122 Q144 58 210 56 Q278 56 276 124 Q266 92 236 88 Q214 100 184 92 Q160 98 146 122Z" fill="#2b2118"/>
-  <path d="M170 74 Q200 60 236 70" stroke="#5a4636" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <ellipse cx="187" cy="134" rx="6" ry="8" fill="#2b2118"/><ellipse cx="233" cy="134" rx="6" ry="8" fill="#2b2118"/>
-  <circle cx="189" cy="131" r="2" fill="#fff"/><circle cx="235" cy="131" r="2" fill="#fff"/>
-  <path d="M176 116 Q187 110 198 116M222 116 Q233 110 244 116" stroke="#2b2118" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <path d="M190 158 Q210 176 230 158" stroke="#2b2118" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <circle cx="172" cy="154" r="9" fill="#c8472d" opacity=".25"/><circle cx="248" cy="154" r="9" fill="#c8472d" opacity=".25"/>
-  <!-- arms -->
-  <path d="M136 220 Q104 270 140 312" stroke="#3f5a2a" stroke-width="34" fill="none" stroke-linecap="round"/>
-  <path d="M284 220 Q316 270 280 312" stroke="#2f4520" stroke-width="34" fill="none" stroke-linecap="round"/>
-  <!-- laptop (back of lid faces viewer) -->
-  <rect x="140" y="226" width="140" height="96" rx="10" fill="#e4ddcf" stroke="#2b2118" stroke-width="4"/>
-  <rect x="146" y="230" width="128" height="10" rx="5" fill="#fffaf0" opacity=".8"/>
-  <path d="M210 260 c-14 4 -18 18 -10 28 c10 -2 16 -12 10 -28z" fill="#8aa04a"/><path d="M204 286 l8 -16" stroke="#3f5a2a" stroke-width="3"/>
-  <path d="M120 322 H300 L310 340 H110Z" fill="#bdb6a6" stroke="#2b2118" stroke-width="4" stroke-linejoin="round"/>
-  <circle cx="142" cy="312" r="15" fill="#c58a5e"/><circle cx="278" cy="312" r="15" fill="#b57b52"/>
+const CHARACTER = `<svg viewBox="0 0 420 500" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="face-clip"><path d="M150 120 C150 80 178 64 210 64 C242 64 270 80 270 120 C272 160 262 192 238 205 C226 212 194 212 182 205 C158 192 148 160 150 120Z"/></clipPath>
+    <clipPath id="eye-l"><path d="M173 134 Q186 124 199 134 Q186 143 173 134Z"/></clipPath>
+    <clipPath id="eye-r"><path d="M221 134 Q234 124 247 134 Q234 143 221 134Z"/></clipPath>
+  </defs>
+  <ellipse cx="210" cy="486" rx="186" ry="14" fill="#2b2118" opacity=".22"/>
+  <!-- log seat -->
+  <rect x="36" y="384" width="324" height="86" rx="43" fill="#8a5a34"/>
+  <rect x="36" y="384" width="324" height="18" rx="9" fill="#c89058" opacity=".6"/>
+  <path d="M70 420h40M120 446h56M250 440h44M84 452h22" stroke="#6b4226" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="360" cy="427" r="43" fill="#c89058"/><circle cx="360" cy="427" r="29" fill="none" stroke="#a8713f" stroke-width="5"/><circle cx="360" cy="427" r="13" fill="none" stroke="#a8713f" stroke-width="5"/>
+  <!-- legs + sneakers -->
+  <path d="M132 356H288L298 412L258 412L256 470H216L214 412H206L204 470H164L162 412L122 412Z" fill="#34404a"/>
+  <path d="M210 356H288L298 412L258 412L256 470H216L214 412H210Z" fill="#000" opacity=".18"/>
+  <ellipse cx="184" cy="474" rx="29" ry="11" fill="#2b2118"/><ellipse cx="236" cy="474" rx="29" ry="11" fill="#2b2118"/>
+  <path d="M160 481H208M212 481H260" stroke="#f1e6d2" stroke-width="4" stroke-linecap="round"/>
+  <!-- black tee with red box print -->
+  <path d="M128 250C132 232 160 222 190 222H230C260 222 288 232 292 250L302 362H118Z" fill="#26201c"/>
+  <path d="M232 222C262 222 288 232 292 250L302 362H244C254 318 252 262 232 222Z" fill="#000" opacity=".28"/>
+  <path d="M131 248C137 234 160 226 186 225" stroke="#4a413b" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <rect x="168" y="258" width="84" height="38" rx="3" fill="#d9453c"/>
+  <rect x="168" y="289" width="84" height="7" fill="#a3322b"/>
+  <rect x="238" y="258" width="14" height="38" fill="#000" opacity=".15"/>
+  <!-- neck + crew collar -->
+  <rect x="190" y="194" width="40" height="40" rx="12" fill="#9a6544"/>
+  <path d="M186 227Q210 245 234 227" stroke="#14100e" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <!-- arms: skin forearms, black short sleeves -->
+  <path d="M124 284Q114 310 130 338Q138 352 154 354" stroke="#b97f57" stroke-width="28" fill="none" stroke-linecap="round"/>
+  <path d="M296 284Q306 310 290 338Q282 352 266 354" stroke="#9a6544" stroke-width="28" fill="none" stroke-linecap="round"/>
+  <path d="M128 248C112 262 106 286 108 302L140 306C140 290 144 274 152 260Z" fill="#26201c"/>
+  <path d="M292 248C308 262 314 286 312 302L280 306C280 290 276 274 268 260Z" fill="#1a1512"/>
+  <!-- laptop (lid back faces the viewer) -->
+  <rect x="148" y="300" width="124" height="76" rx="9" fill="#e4ddcf" stroke="#2b2118" stroke-width="4"/>
+  <rect x="154" y="305" width="112" height="8" rx="4" fill="#fffaf0" opacity=".8"/>
+  <path d="M210 326c-13 4-17 17-9 26c9-2 15-11 9-26z" fill="#8aa04a"/><path d="M204 350l7-14" stroke="#3f5a2a" stroke-width="3"/>
+  <path d="M126 376H294L304 392H116Z" fill="#bdb6a6" stroke="#2b2118" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="152" cy="354" r="15" fill="#b97f57"/><circle cx="268" cy="354" r="15" fill="#9a6544"/>
+  <!-- ears -->
+  <ellipse cx="150" cy="142" rx="11" ry="17" fill="#b97f57"/><path d="M148 134q-5 8 0 16" stroke="#8a5534" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="270" cy="142" rx="11" ry="17" fill="#9a6544"/><path d="M272 134q5 8 0 16" stroke="#7a4a2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- face: fuller jaw, shadow plane, beard stubble -->
+  <path d="M150 120C150 80 178 64 210 64C242 64 270 80 270 120C272 160 262 192 238 205C226 212 194 212 182 205C158 192 148 160 150 120Z" fill="#b97f57"/>
+  <g clip-path="url(#face-clip)">
+    <path d="M222 62C246 76 256 100 254 132C252 168 242 196 220 214L300 230L300 50Z" fill="#2b2118" opacity=".13"/>
+    <path d="M140 140L153 142C160 162 176 174 191 172C199 168 204 167 210 167C216 167 221 168 229 172C244 174 260 162 267 142L282 140L282 232L140 232Z" fill="#2b2118" opacity=".3"/>
+    <ellipse cx="210" cy="204" rx="28" ry="13" fill="#2b2118" opacity=".22"/>
+  </g>
+  <circle cx="170" cy="152" r="9" fill="#c8472d" opacity=".16"/><circle cx="250" cy="152" r="9" fill="#c8472d" opacity=".16"/>
+  <!-- nose, moustache, smile -->
+  <path d="M215 136Q221 148 221 156" stroke="#8a5534" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+  <ellipse cx="208" cy="153" rx="6" ry="3.5" fill="#d29a70" opacity=".6"/>
+  <path d="M198 157Q202 164 210 164Q218 164 222 157" stroke="#7a4a2e" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M192 174C200 167 220 167 228 174C220 171 200 171 192 174Z" fill="#2b2118" opacity=".45"/>
+  <path d="M194 180Q210 195 226 180Q210 186 194 180Z" fill="#5e2a20"/>
+  <path d="M199 191Q210 196 221 191" stroke="#8a4a3a" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>
+  <!-- relaxed, slightly heavy-lidded eyes -->
+  <path d="M173 134Q186 124 199 134Q186 143 173 134Z" fill="#fbf4e6"/>
+  <g clip-path="url(#eye-l)"><circle cx="187" cy="134" r="6" fill="#2b1a12"/><circle cx="189" cy="132" r="1.8" fill="#fff"/></g>
+  <path d="M172 133Q186 123 200 133" stroke="#2b2118" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+  <path d="M221 134Q234 124 247 134Q234 143 221 134Z" fill="#fbf4e6"/>
+  <g clip-path="url(#eye-r)"><circle cx="233" cy="134" r="6" fill="#2b1a12"/><circle cx="235" cy="132" r="1.8" fill="#fff"/></g>
+  <path d="M220 133Q234 123 248 133" stroke="#2b2118" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+  <!-- thick brows -->
+  <path d="M169 119C177 112 191 111 201 116" stroke="#1f1712" stroke-width="7.5" fill="none" stroke-linecap="round"/>
+  <path d="M219 116C229 111 243 112 251 119" stroke="#1f1712" stroke-width="7.5" fill="none" stroke-linecap="round"/>
+  <!-- big tousled curls -->
+  <path d="M146 132C136 120 134 104 140 92C132 80 138 64 152 62C150 46 166 36 180 40C186 26 204 22 214 30C224 20 244 22 250 34C264 30 280 40 280 54C294 60 298 78 290 88C298 100 292 114 280 118C278 124 276 130 273 134C270 114 262 98 250 92C252 100 248 106 240 105C240 96 234 90 222 89C208 88 194 92 184 92C170 92 158 100 155 116C154 124 150 128 146 132Z" fill="#1f1712"/>
+  <path d="M228 90q-7 8 0 15" stroke="#1f1712" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M166 64q8-10 18-4M200 44q10-10 20-2M238 44q10-6 18 2M264 66q8 4 8 14M180 80q8-6 14 0M226 70q10-6 18 2M150 92q4-8 12-8M276 94q6 4 6 12" stroke="#3d3027" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M172 52C192 38 216 34 238 40" stroke="#4d3f34" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+  <path d="M147 128L148 150C150 152 154 152 156 150L157 124Z" fill="#1f1712" opacity=".85"/>
+  <path d="M273 128L272 150C270 152 266 152 264 150L263 124Z" fill="#1f1712" opacity=".85"/>
 </svg>`;
 
 const BACKPACK = `<svg viewBox="0 0 260 300" aria-hidden="true" focusable="false">
