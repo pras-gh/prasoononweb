@@ -24,7 +24,7 @@ Everything lives in the `CONTENT` block at the top of the `<script>` in `index.h
 - `STORY` / `CONNECT` — Storymode order and the lines between habitats
 - `LOG` — Field log entries (add an object to add an entry; tags: Evals, RAG, Cost, Experiments)
 - `KIT` — toolkit backpack items
-- `LINKEDIN_URL` — **placeholder, replace before launch**
+- `LINKEDIN_URL` — LinkedIn link on the hire screen
 
 ## Photos
 
