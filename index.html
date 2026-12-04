@@ -862,32 +862,64 @@ $$(".peg").forEach(p=>p.innerHTML=PEG);
    SOUND (Web Audio, off by default)
    ========================================================= */
 const Snd = {
-  ctx:null, amb:null, birdT:null,
-  ensure(){ if(!this.ctx) this.ctx = new (window.AudioContext||window.webkitAudioContext)(); if(this.ctx.state==="suspended") this.ctx.resume(); return this.ctx; },
+  ctx:null, out:null, amb:null, noise:null, birdT:null,
+  /* Create or wake the audio context. Phones only let audio start inside a tap,
+     so this runs from tap/key handlers, plus when the tab comes back into view. */
+  ensure(){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return null;
+    if(!this.ctx){
+      // iPhone: the silent switch mutes Web Audio unless it plays as media (iOS 17+).
+      // Sound is opt-in here, so the visitor has asked to hear it.
+      try{ if(navigator.audioSession) navigator.audioSession.type="playback"; }catch{}
+      const c=this.ctx=new AC();
+      // phone speakers lose the low end these tones sit in, so touch screens get more gain
+      this.out=c.createGain(); this.out.gain.value=matchMedia("(pointer:coarse)").matches?2.5:1; this.out.connect(c.destination);
+      // older iOS unlocks audio only once a sound starts inside the tap: play one silent sample
+      const s=c.createBufferSource(); s.buffer=c.createBuffer(1,1,22050); s.connect(c.destination); s.start(0);
+    }
+    this.wake();
+    return this.ctx;
+  },
+  // resume after the phone suspends or interrupts audio (app switch, call, lock screen)
+  wake(){ const c=this.ctx; if(c&&S.sound&&!document.hidden&&c.state!=="running") c.resume()?.catch?.(()=>{}); },
   tone(f1,f2,dur,type="triangle",vol=.08){
-    if(!S.sound) return; const c=this.ensure(), o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+    if(!S.sound||document.hidden) return; const c=this.ensure(); if(!c) return;
+    const o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
     o.type=type; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+dur);
     g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g).connect(c.destination); o.start(t); o.stop(t+dur+.02);
+    o.connect(g).connect(this.out); o.start(t); o.stop(t+dur+.02);
   },
   click(){ this.tone(700,380,.07); },
   pop(){ this.tone(320,900,.12,"sine",.1); },
   stamp(){ if(!S.sound) return; this.tone(140,50,.22,"square",.07); setTimeout(()=>this.tone(900,1400,.12,"sine",.05),120); },
-  startAmb(){
-    const c=this.ensure(), len=c.sampleRate*3, buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
-    let last=0; for(let i=0;i<len;i++){ last=(last+.02*(Math.random()*2-1))/1.02; d[i]=last*3.5; }
-    const src=c.createBufferSource(); src.buffer=buf; src.loop=true;
+  // sound on: wind bed + birds. Returns false where the browser has no Web Audio.
+  on(){
+    const c=this.ensure(); if(!c) return false;
+    if(!this.noise){
+      const len=c.sampleRate*3, buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+      let last=0; for(let i=0;i<len;i++){ last=(last+.02*(Math.random()*2-1))/1.02; d[i]=last*3.5; }
+      this.noise=buf;
+    }
+    const src=c.createBufferSource(); src.buffer=this.noise; src.loop=true;
     const f=c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=600;
-    const g=c.createGain(); g.gain.value=.05; src.connect(f).connect(g).connect(c.destination); src.start();
+    const g=c.createGain(); g.gain.value=.05; src.connect(f).connect(g).connect(this.out); src.start();
     this.amb={src,g};
-    const bird=()=>{ if(!S.sound) return; const n=2+Math.floor(Math.random()*3);
-      for(let i=0;i<n;i++) setTimeout(()=>this.tone(2400+Math.random()*900,3400+Math.random()*600,.09,"sine",.025),i*130);
-      this.birdT=setTimeout(bird,4000+Math.random()*6000); };
+    const bird=()=>{ if(!S.sound) return; this.birdT=setTimeout(bird,4000+Math.random()*6000);
+      if(document.hidden||c.state!=="running") return; // don't pile up chirps while audio is paused
+      const n=2+Math.floor(Math.random()*3);
+      for(let i=0;i<n;i++) setTimeout(()=>this.tone(2400+Math.random()*900,3400+Math.random()*600,.09,"sine",.025),i*130); };
     this.birdT=setTimeout(bird,1500);
+    return true;
   },
-  stopAmb(){ if(this.amb){ try{this.amb.src.stop();}catch{} this.amb=null; } clearTimeout(this.birdT); },
+  // sound off: stop the bed and suspend, which hands the phone's audio back (their music can resume)
+  off(){ if(this.amb){ try{this.amb.src.stop();}catch{} this.amb=null; } clearTimeout(this.birdT); this.ctx?.suspend()?.catch?.(()=>{}); },
 };
 document.addEventListener("click",e=>{ const b=e.target.closest("button,a"); if(!b) return; (b.dataset.sfx==="pop"?Snd.pop:Snd.click).call(Snd); });
+// any tap or key can wake audio the phone paused (iOS fires click only on buttons/links, touchend everywhere)
+["touchend","pointerup","keydown"].forEach(t=>document.addEventListener(t,()=>Snd.wake(),{capture:true,passive:true}));
+// pause while the tab is hidden; pick up again when it's back
+document.addEventListener("visibilitychange",()=>{ if(!Snd.ctx||!S.sound) return; if(document.hidden) Snd.ctx.suspend()?.catch?.(()=>{}); else Snd.wake(); });
 
 /* =========================================================
    HUD toggles
@@ -899,7 +931,7 @@ function applyPrefs(){
   setToggle("t-motion",S.motion); setToggle("t-notes",S.notes); setToggle("t-sound",S.sound);
   if(!S.motion){ document.documentElement.style.setProperty("--px",0); document.documentElement.style.setProperty("--py",0); }
 }
-$("#t-sound").onclick=()=>{ S.sound=!S.sound; if(S.sound){ Snd.startAmb(); Snd.pop(); } else Snd.stopAmb(); applyPrefs(); };
+$("#t-sound").onclick=()=>{ S.sound=!S.sound; if(S.sound){ if(Snd.on()) Snd.pop(); else S.sound=false; } else Snd.off(); applyPrefs(); };
 $("#t-motion").onclick=()=>{ S.motion=!S.motion; applyPrefs(); save(); };
 $("#t-notes").onclick=()=>{ S.notes=!S.notes; applyPrefs(); save(); };
 
