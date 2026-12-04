@@ -40,5 +40,7 @@ Everything lives in the `CONTENT` block at the top of the `<script>` in `index.h
 
 ## Photos
 
-Put `evident.jpg` and `trail.jpg` next to `index.html`. Until they exist, the
-chapter shows a striped placeholder frame.
+A chapter shows a photo in its "Shipped" step when its `CHAPTERS` entry has a
+`photo:{src, caption}` line. Today only Evident has one (`evident.jpg`, next to
+`index.html`). If a listed file is missing, the chapter shows a striped
+placeholder frame; a chapter with no `photo` line shows no photo at all.
