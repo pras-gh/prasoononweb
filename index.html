@@ -88,8 +88,10 @@ main{position:fixed;inset:0}
   background-image:radial-gradient(circle at 15% 20%,rgba(138,90,52,.07),transparent 40%),radial-gradient(circle at 85% 80%,rgba(138,90,52,.08),transparent 45%);
   clip-path:var(--torn);padding:clamp(26px,4vw,40px) clamp(22px,4vw,40px) clamp(28px,4vw,42px)}
 .card.tilt-l{transform:rotate(-1.2deg)} .card.tilt-r{transform:rotate(1.1deg)}
-.peg{position:absolute;top:-34px;left:50%;width:30px;height:84px;transform:translateX(-50%) rotate(var(--rot,-5deg));z-index:3;filter:drop-shadow(0 3px 0 rgba(43,33,24,.35))}
+.peg{position:absolute;top:-34px;left:50%;width:30px;height:84px;transform:translateX(-50%) rotate(var(--rot,-5deg));z-index:3;filter:drop-shadow(0 3px 0 rgba(43,33,24,.35));pointer-events:none}
 .peg.l{left:22%} .peg.r{left:78%;--rot:6deg}
+/* a peg grips about 52px into its card, so the card's text starts below it */
+.card>.peg~.paper{padding-top:58px}
 .peg svg{width:100%;height:100%;display:block}
 .paper h2,.paper h3{font-family:var(--display);font-weight:400;letter-spacing:.02em;line-height:1.05;margin:0 0 .4em}
 .paper h2{font-size:clamp(1.6rem,3.4vw,2.3rem)}
@@ -158,18 +160,21 @@ body.notes-on .note{display:block;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 .save-opts .btn{width:100%}
 .mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,380px));gap:56px 40px;justify-content:center;margin-top:30px}
 @media (max-width:760px){.mode-grid{grid-template-columns:minmax(0,420px)}}
-.mode-card .paper{padding-top:44px;min-height:100%}
+.mode-card .paper{min-height:100%}
 .mode-card .tag{font-family:var(--display);font-size:2.2rem;color:var(--rust);margin:0}
 .mode-card .time{font-weight:800;display:inline-block;margin:6px 0 18px;background:var(--ink);color:var(--cream);padding:.25em .8em;border-radius:999px;font-size:.88rem}
 .screen-title{font-family:var(--display);font-weight:400;color:var(--cream);font-size:clamp(2.2rem,5vw,3.6rem);margin:0;text-align:center;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink);transform:rotate(-1.5deg)}
 .screen-sub{color:var(--cream);font-weight:700;margin:-14px 0 0;text-align:center;text-shadow:0 1px 0 var(--ink)}
+/* touch screens get swipe wording in place of keyboard hints */
+.touch-only{display:none}
+@media (hover:none) and (pointer:coarse){.kb-only{display:none}.touch-only{display:inline}}
 
 /* ---------- CAROUSEL ---------- */
 .carousel{display:flex;align-items:center;gap:12px;width:100%;max-width:1180px}
 .track{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:48px 24px 30px;flex:1;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .track::-webkit-scrollbar{display:none}
 .ch-card{flex:0 0 min(300px,78vw);scroll-snap-align:center}
-.ch-card .paper{display:flex;flex-direction:column;gap:6px;min-height:380px;padding-top:42px}
+.ch-card .paper{display:flex;flex-direction:column;gap:6px;min-height:380px}
 .ch-card h3{font-size:1.65rem;margin:6px 0 0}
 .ch-card .org{font-weight:800;font-size:.9rem;opacity:.75;margin:0}
 .ch-card .teaser{margin:.2em 0;flex:1}
@@ -178,7 +183,8 @@ body.notes-on .note{display:block;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 .metric-chip{font-size:.85rem;font-weight:800;background:rgba(138,160,74,.25);border-left:4px solid var(--moss);padding:.35em .6em;border-radius:0 8px 8px 0}
 .ch-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
 .ch-meta .time{font-weight:800;font-size:.85rem}
-.recflag{position:absolute;top:18px;right:14px;font-family:var(--hand);font-weight:700;font-size:1.2rem;color:var(--rust);transform:rotate(6deg)}
+/* beside the badge, below the peg; wraps on narrow cards rather than running into the badge */
+.recflag{position:absolute;top:76px;right:14px;max-width:calc(100% - 110px);text-align:right;line-height:1;font-family:var(--hand);font-weight:700;font-size:1.2rem;color:var(--rust);transform:rotate(6deg)}
 .done-flag{position:absolute;top:16px;left:16px;font-weight:900;font-size:.75rem;letter-spacing:.1em;color:var(--forest);border:2px solid var(--forest);border-radius:6px;padding:.1em .4em;transform:rotate(-6deg)}
 @media (max-width:700px){.carousel>.round{display:none}}
 
@@ -384,7 +390,7 @@ body.no-motion .drift,body.no-motion .glow,body.no-motion .blink{animation:none!
 <section class="screen cork" id="s-chapters" data-screen="chapters" aria-labelledby="h-chapters">
   <div class="screen-inner">
     <h2 class="screen-title" id="h-chapters" tabindex="-1">Choose a habitat</h2>
-    <p class="screen-sub">← → to browse · Enter to select</p>
+    <p class="screen-sub"><span class="kb-only">← → to browse · Enter to select</span><span class="touch-only">Swipe to browse · tap Select to open</span></p>
     <div class="carousel">
       <button class="btn secondary round" id="car-prev" aria-label="Previous chapter">‹</button>
       <div class="track" id="track" role="list" aria-label="Chapters"></div>
@@ -862,32 +868,64 @@ $$(".peg").forEach(p=>p.innerHTML=PEG);
    SOUND (Web Audio, off by default)
    ========================================================= */
 const Snd = {
-  ctx:null, amb:null, birdT:null,
-  ensure(){ if(!this.ctx) this.ctx = new (window.AudioContext||window.webkitAudioContext)(); if(this.ctx.state==="suspended") this.ctx.resume(); return this.ctx; },
+  ctx:null, out:null, amb:null, noise:null, birdT:null,
+  /* Create or wake the audio context. Phones only let audio start inside a tap,
+     so this runs from tap/key handlers, plus when the tab comes back into view. */
+  ensure(){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return null;
+    if(!this.ctx){
+      // iPhone: the silent switch mutes Web Audio unless it plays as media (iOS 17+).
+      // Sound is opt-in here, so the visitor has asked to hear it.
+      try{ if(navigator.audioSession) navigator.audioSession.type="playback"; }catch{}
+      const c=this.ctx=new AC();
+      // phone speakers lose the low end these tones sit in, so touch screens get more gain
+      this.out=c.createGain(); this.out.gain.value=matchMedia("(pointer:coarse)").matches?2.5:1; this.out.connect(c.destination);
+      // older iOS unlocks audio only once a sound starts inside the tap: play one silent sample
+      const s=c.createBufferSource(); s.buffer=c.createBuffer(1,1,22050); s.connect(c.destination); s.start(0);
+    }
+    this.wake();
+    return this.ctx;
+  },
+  // resume after the phone suspends or interrupts audio (app switch, call, lock screen)
+  wake(){ const c=this.ctx; if(c&&S.sound&&!document.hidden&&c.state!=="running") c.resume()?.catch?.(()=>{}); },
   tone(f1,f2,dur,type="triangle",vol=.08){
-    if(!S.sound) return; const c=this.ensure(), o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
+    if(!S.sound||document.hidden) return; const c=this.ensure(); if(!c) return;
+    const o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
     o.type=type; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+dur);
     g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g).connect(c.destination); o.start(t); o.stop(t+dur+.02);
+    o.connect(g).connect(this.out); o.start(t); o.stop(t+dur+.02);
   },
   click(){ this.tone(700,380,.07); },
   pop(){ this.tone(320,900,.12,"sine",.1); },
   stamp(){ if(!S.sound) return; this.tone(140,50,.22,"square",.07); setTimeout(()=>this.tone(900,1400,.12,"sine",.05),120); },
-  startAmb(){
-    const c=this.ensure(), len=c.sampleRate*3, buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
-    let last=0; for(let i=0;i<len;i++){ last=(last+.02*(Math.random()*2-1))/1.02; d[i]=last*3.5; }
-    const src=c.createBufferSource(); src.buffer=buf; src.loop=true;
+  // sound on: wind bed + birds. Returns false where the browser has no Web Audio.
+  on(){
+    const c=this.ensure(); if(!c) return false;
+    if(!this.noise){
+      const len=c.sampleRate*3, buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+      let last=0; for(let i=0;i<len;i++){ last=(last+.02*(Math.random()*2-1))/1.02; d[i]=last*3.5; }
+      this.noise=buf;
+    }
+    const src=c.createBufferSource(); src.buffer=this.noise; src.loop=true;
     const f=c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=600;
-    const g=c.createGain(); g.gain.value=.05; src.connect(f).connect(g).connect(c.destination); src.start();
+    const g=c.createGain(); g.gain.value=.05; src.connect(f).connect(g).connect(this.out); src.start();
     this.amb={src,g};
-    const bird=()=>{ if(!S.sound) return; const n=2+Math.floor(Math.random()*3);
-      for(let i=0;i<n;i++) setTimeout(()=>this.tone(2400+Math.random()*900,3400+Math.random()*600,.09,"sine",.025),i*130);
-      this.birdT=setTimeout(bird,4000+Math.random()*6000); };
+    const bird=()=>{ if(!S.sound) return; this.birdT=setTimeout(bird,4000+Math.random()*6000);
+      if(document.hidden||c.state!=="running") return; // don't pile up chirps while audio is paused
+      const n=2+Math.floor(Math.random()*3);
+      for(let i=0;i<n;i++) setTimeout(()=>this.tone(2400+Math.random()*900,3400+Math.random()*600,.09,"sine",.025),i*130); };
     this.birdT=setTimeout(bird,1500);
+    return true;
   },
-  stopAmb(){ if(this.amb){ try{this.amb.src.stop();}catch{} this.amb=null; } clearTimeout(this.birdT); },
+  // sound off: stop the bed and suspend, which hands the phone's audio back (their music can resume)
+  off(){ if(this.amb){ try{this.amb.src.stop();}catch{} this.amb=null; } clearTimeout(this.birdT); this.ctx?.suspend()?.catch?.(()=>{}); },
 };
 document.addEventListener("click",e=>{ const b=e.target.closest("button,a"); if(!b) return; (b.dataset.sfx==="pop"?Snd.pop:Snd.click).call(Snd); });
+// any tap or key can wake audio the phone paused (iOS fires click only on buttons/links, touchend everywhere)
+["touchend","pointerup","keydown"].forEach(t=>document.addEventListener(t,()=>Snd.wake(),{capture:true,passive:true}));
+// pause while the tab is hidden; pick up again when it's back
+document.addEventListener("visibilitychange",()=>{ if(!Snd.ctx||!S.sound) return; if(document.hidden) Snd.ctx.suspend()?.catch?.(()=>{}); else Snd.wake(); });
 
 /* =========================================================
    HUD toggles
@@ -899,7 +937,7 @@ function applyPrefs(){
   setToggle("t-motion",S.motion); setToggle("t-notes",S.notes); setToggle("t-sound",S.sound);
   if(!S.motion){ document.documentElement.style.setProperty("--px",0); document.documentElement.style.setProperty("--py",0); }
 }
-$("#t-sound").onclick=()=>{ S.sound=!S.sound; if(S.sound){ Snd.startAmb(); Snd.pop(); } else Snd.stopAmb(); applyPrefs(); };
+$("#t-sound").onclick=()=>{ S.sound=!S.sound; if(S.sound){ if(Snd.on()) Snd.pop(); else S.sound=false; } else Snd.off(); applyPrefs(); };
 $("#t-motion").onclick=()=>{ S.motion=!S.motion; applyPrefs(); save(); };
 $("#t-notes").onclick=()=>{ S.notes=!S.notes; applyPrefs(); save(); };
 
