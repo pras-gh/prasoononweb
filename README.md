@@ -16,6 +16,18 @@ Then open http://127.0.0.1:3200.
 Drop the folder on Netlify or Vercel as a static site (no build command,
 publish directory = repo root).
 
+## Domain
+
+The site lives at https://prasoon.space. The canonical URL, the Open Graph
+tags, `robots.txt` and `sitemap.xml` all point there.
+
+`og.png` is the 1200×630 link preview: a render of the start screen. After
+changing the start screen, regenerate it with the local server running:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --virtual-time-budget=8000 --screenshot=og.png http://127.0.0.1:3200/
+```
+
 ## Editing content
 
 Everything lives in the `CONTENT` block at the top of the `<script>` in `index.html`:

@@ -6,6 +6,18 @@
 <title>Mission: Product — Prasoon Pathak</title>
 <meta name="description" content="Prasoon Pathak: product strategy and AI product. A playable portfolio — five habitats, one metric each.">
 <meta name="theme-color" content="#8a5a34">
+<link rel="canonical" href="https://prasoon.space/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mission: Product">
+<meta property="og:url" content="https://prasoon.space/">
+<meta property="og:title" content="Mission: Product — Prasoon Pathak">
+<meta property="og:description" content="Product strategy and AI product. A playable portfolio: five habitats, one metric each.">
+<meta property="og:image" content="https://prasoon.space/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mission: Product — an illustrated base camp with Prasoon at his laptop.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@400;600;700;800;900&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
@@ -113,7 +125,7 @@ body.notes-on .note{display:block;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 .logo span span:nth-child(odd){transform:rotate(-4deg) translateY(2px)}
 .logo span span:nth-child(3n){transform:rotate(5deg) translateY(-3px)}
 .logo .sub{display:block;margin-top:14px;font-family:var(--hand);-webkit-text-stroke:0;text-shadow:none;color:var(--ink);font-size:clamp(1.3rem,2.2vw,1.7rem);transform:rotate(1.5deg);background:var(--cream);width:max-content;max-width:100%;padding:.1em .5em;border-radius:4px}
-.hero-char{position:absolute;grid-area:auto;left:clamp(0px,3vw,60px);bottom:0;width:min(40vw,470px);z-index:1;pointer-events:none}
+.hero-char{position:absolute;grid-area:auto;left:clamp(0px,3vw,60px);bottom:0;width:min(40vw,470px,52vh);z-index:1;pointer-events:none}
 .hero-char svg{width:100%;height:auto;display:block}
 .start-card{grid-column:2;grid-row:1 / span 2;align-self:center;margin-top:40px;position:relative}
 .lens{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 14px;background:rgba(138,90,52,.12);border-radius:999px;padding:6px}
@@ -123,6 +135,12 @@ body.notes-on .note{display:block;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 .scribble svg{display:block;width:150px;height:80px;margin:-4px 0 0 70px}
 .rec{font-size:.92rem;font-weight:700;background:rgba(242,193,78,.35);border-radius:10px;padding:.5em .8em;margin:0 0 16px}
 .role-line{font-weight:700;min-height:3.1em}
+/* short desktop windows: keep the logo clear of the character */
+@media (min-width:901px) and (max-height:760px){
+  .logo .l1{font-size:clamp(1.8rem,3.6vw,2.8rem)}
+  .logo .l2{font-size:clamp(3rem,7vw,5.4rem)}
+  #s-start .screen-inner{padding-bottom:24px}
+}
 @media (max-width:900px){
   #s-start .screen-inner{display:flex;padding-top:72px}
   .logo{order:1}
@@ -293,9 +311,9 @@ body.no-motion .drift,body.no-motion .glow,body.no-motion .blink{animation:none!
   <div class="scene" data-scene="basecamp"></div>
   <div class="screen-inner">
     <div class="hero-char" aria-hidden="true" id="hero-char"></div>
-    <h1 class="logo" id="h-start" tabindex="-1" aria-label="Mission: Product — Prasoon Pathak">
+    <h1 class="logo" id="h-start" tabindex="-1" aria-label="Mission: Product — Portfolio by Prasoon Pathak">
       <span class="l1" aria-hidden="true"></span><span class="l2" aria-hidden="true"></span>
-      <span class="sub" aria-hidden="true">a playable portfolio by Prasoon Pathak</span>
+      <span class="sub" aria-hidden="true">Portfolio by Prasoon Pathak</span>
     </h1>
     <div class="start-card">
       <div class="scribble" aria-hidden="true">Choose your lens!
